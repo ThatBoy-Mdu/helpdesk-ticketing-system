@@ -1,0 +1,207 @@
+<section class="tickets-page">
+  <div class="page-header">
+    <div>
+      <h1>Tickets</h1>
+      <p>View and manage your support tickets.</p>
+    </div>
+
+    <div class="filters">
+  <div class="filter-group filter-group--search">
+    <label for="ticket-search">Search</label>
+
+    <input
+      id="ticket-search"
+      type="text"
+      [(ngModel)]="search"
+      placeholder="Search tickets..."
+      (keyup.enter)="applyFilters()"
+    />
+  </div>
+
+  <div class="filter-group">
+    <label for="ticket-status">Status</label>
+
+    <select
+      id="ticket-status"
+      [(ngModel)]="selectedStatus"
+    >
+      <option value="">All statuses</option>
+
+      @for (status of statuses; track status) {
+        <option [value]="status">
+          {{ status.replace('_', ' ') }}
+        </option>
+      }
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <label for="ticket-priority">Priority</label>
+
+    <select
+      id="ticket-priority"
+      [(ngModel)]="selectedPriority"
+    >
+      <option value="">All priorities</option>
+
+      @for (priority of priorities; track priority) {
+        <option [value]="priority">
+          {{ priority }}
+        </option>
+      }
+    </select>
+  </div>
+
+  <div class="filter-group">
+    <label for="ticket-category">Category</label>
+
+    <input
+      id="ticket-category"
+      type="text"
+      [(ngModel)]="selectedCategory"
+      placeholder="e.g. Network"
+      (keyup.enter)="applyFilters()"
+    />
+  </div>
+
+  <div class="filter-actions">
+    <button
+      type="button"
+      class="filter-button"
+      (click)="applyFilters()"
+    >
+      Search
+    </button>
+
+    <button
+      type="button"
+      class="clear-button"
+      (click)="clearFilters()"
+    >
+      Clear
+    </button>
+  </div>
+</div>
+
+    <a
+      routerLink="/tickets/create"
+      class="create-button"
+    >
+      + Create Ticket
+    </a>
+  </div>
+
+  @if (isLoading()) {
+    <div class="state">
+      <p>Loading tickets...</p>
+    </div>
+  }
+
+  @if (errorMessage(); as error) {
+    <div class="state state--error">
+      <p>{{ error }}</p>
+      <button type="button" (click)="loadTickets()">
+        Try Again
+      </button>
+    </div>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+    @if (tickets().length === 0) {
+      <div class="state">
+        <h2>No tickets found</h2>
+        <p>You don't have any tickets yet.</p>
+
+        <a
+          routerLink="/tickets/create"
+          class="create-button"
+        >
+          Create Your First Ticket
+        </a>
+      </div>
+    } @else {
+      <div class="ticket-list">
+        @for (ticket of tickets(); track ticket.id) {
+          <a
+            class="ticket-card"
+            [routerLink]="['/tickets', ticket.id]"
+          >
+            <div class="ticket-card__top">
+              <div class="ticket-card__title">
+                <span class="ticket-id">
+                  #{{ ticket.id.substring(0, 8) }}
+                </span>
+
+                <h2>{{ ticket.title }}</h2>
+              </div>
+
+              <span
+                class="status-badge"
+                [class.status-badge--open]="ticket.status === TicketStatus.OPEN"
+                [class.status-badge--assigned]="ticket.status === TicketStatus.ASSIGNED"
+                [class.status-badge--progress]="ticket.status === TicketStatus.IN_PROGRESS"
+                [class.status-badge--hold]="ticket.status === TicketStatus.ON_HOLD"
+                [class.status-badge--resolved]="ticket.status === TicketStatus.RESOLVED"
+                [class.status-badge--closed]="ticket.status === TicketStatus.CLOSED"
+                [class.status-badge--rejected]="ticket.status === TicketStatus.REJECTED"
+              >
+                {{ ticket.status.replace('_', ' ') }}
+              </span>
+            </div>
+
+            <p class="ticket-description">
+              {{ ticket.description }}
+            </p>
+
+            <div class="ticket-card__bottom">
+              <div class="ticket-meta">
+                <span class="priority">
+                  <strong>Priority:</strong>
+                  {{ ticket.priority }}
+                </span>
+
+                <span>
+                  <strong>Category:</strong>
+                  {{ ticket.category.name }}
+                </span>
+
+                <span>
+                  <strong>Created:</strong>
+                  {{ ticket.createdAt | date:'mediumDate' }}
+                </span>
+              </div>
+
+              <span class="view-ticket">
+                View ticket →
+              </span>
+            </div>
+          </a>
+        }
+      </div>
+    }
+  }
+
+  @if (!isLoading() && totalTickets() > 0) {
+    <div class="pagination">
+      <button
+        type="button"
+        (click)="previousPage()"
+        [disabled]="currentPage() === 1"
+      >
+        ← Previous
+      </button>
+
+      <span>
+        Page {{ currentPage() }} of {{ totalPages() }}
+      </span>
+
+      <button
+        type="button"
+        (click)="nextPage()"
+        [disabled]="currentPage() === totalPages()"
+      >
+        Next →
+      </button>
+    </div>
+  }
+</section>

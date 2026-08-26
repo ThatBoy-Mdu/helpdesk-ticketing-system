@@ -1,0 +1,116 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  padding: 1.5rem;
+  border-right: 1px solid #ddd;
+}
+
+.sidebar__brand {
+  margin-bottom: 2rem;
+}
+
+.sidebar__brand h1 {
+  margin: 0;
+}
+
+.sidebar__brand span {
+  font-size: 0.85rem;
+}
+
+.sidebar__navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sidebar__link {
+  display: block;
+  padding: 0.75rem;
+  border-radius: 0.375rem;
+  text-decoration: none;
+}
+
+.sidebar__link--active {
+  font-weight: 600;
+}
+
+.shell__main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid #ddd;
+}
+
+.topbar__title {
+  font-weight: 600;
+}
+
+.topbar__user {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.topbar__user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.topbar__user-info span {
+  font-size: 0.8rem;
+}
+
+.logout-button {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ccc;
+  border-radius: 0.375rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+.shell__content {
+  flex: 1;
+  padding: 1.5rem;
+}
+
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.notification-badge {
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.35rem;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 999px;
+
+  font-size: 0.75rem;
+  font-weight: 700;
+}

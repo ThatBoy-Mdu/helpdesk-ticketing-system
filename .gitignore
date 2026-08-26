@@ -1,0 +1,50 @@
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+**/node_modules/
+
+# Build output
+**/dist/
+**/build/
+**/out-tsc/
+**/.angular/
+**/coverage/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Runtime / temporary files
+**/.temp/
+**/.tmp/
+**/tmp/
+**/*.pid
+**/*.pid.lock
+
+# IDEs
+**/.idea/
+**/.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test / tooling output
+**/.nyc_output/
+**/.history/
+
+# Uploaded/runtime files
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Expo local state
+mobile/.expo/

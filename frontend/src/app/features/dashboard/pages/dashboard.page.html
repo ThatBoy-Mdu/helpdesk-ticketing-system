@@ -1,0 +1,19 @@
+<section class="dashboard">
+  <header class="dashboard__header">
+    <div>
+      <p class="dashboard__eyebrow">HelpDesk</p>
+
+      <h1>Dashboard</h1>
+
+      @if (currentUser(); as user) {
+        <p>
+          Welcome back, {{ user.firstName }}.
+        </p>
+      }
+    </div>
+  </header>
+
+  <div class="dashboard__content">
+    <p>Your HelpDesk dashboard will appear here.</p>
+  </div>
+</section>

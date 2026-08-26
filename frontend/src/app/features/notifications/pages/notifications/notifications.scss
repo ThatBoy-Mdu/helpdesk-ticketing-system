@@ -1,0 +1,94 @@
+.notifications-page {
+  padding: 2rem;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.page-header h1 {
+  margin: 0;
+}
+
+.page-header p {
+  margin: 0.5rem 0 0;
+}
+
+.page-header button {
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.page-header button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.notification {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.notification--unread {
+  border-left: 4px solid;
+}
+
+.notification-content {
+  flex: 1;
+}
+
+.notification-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.notification-header h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.notification-date {
+  font-size: 0.85rem;
+}
+
+.notification p {
+  margin: 0.75rem 0;
+}
+
+.notification-type {
+  font-size: 0.8rem;
+}
+
+.unread-indicator {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.state {
+  padding: 2rem;
+  text-align: center;
+}
+
+.state--error {
+  border: 1px solid;
+  border-radius: 6px;
+}

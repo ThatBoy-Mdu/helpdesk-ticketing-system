@@ -1,0 +1,171 @@
+:host {
+  display: block;
+}
+
+.technicians-page {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+
+  h1 {
+    margin: 0 0 0.4rem;
+    font-size: 2rem;
+  }
+
+  p {
+    margin: 0;
+    color: #6b7280;
+  }
+}
+
+.card {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.75rem;
+  background: white;
+
+  h2 {
+    margin: 0 0 1.25rem;
+    font-size: 1.1rem;
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+
+  label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  input {
+    min-height: 40px;
+    padding: 0 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.4rem;
+    font: inherit;
+    box-sizing: border-box;
+
+    &:focus {
+      outline: 2px solid #bfdbfe;
+      border-color: #2563eb;
+    }
+  }
+}
+
+form > button {
+  margin-top: 1.25rem;
+  min-height: 40px;
+  padding: 0 1rem;
+  border: 1px solid #2563eb;
+  border-radius: 0.4rem;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.message {
+  margin-bottom: 1rem;
+  padding: 0.8rem 1rem;
+  border-radius: 0.5rem;
+}
+
+.message--success {
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.message--error {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  h2 {
+    margin: 0;
+  }
+}
+
+.secondary-button {
+  min-height: 36px;
+  padding: 0 0.8rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.4rem;
+  background: white;
+  cursor: pointer;
+}
+
+.technician-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.technician-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid #f1f5f9;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  strong,
+  span {
+    display: block;
+  }
+
+  span {
+    margin-top: 0.25rem;
+    color: #6b7280;
+    font-size: 0.85rem;
+  }
+}
+
+.technician-department {
+  color: #4b5563;
+  font-size: 0.85rem;
+}
+
+.muted {
+  color: #9ca3af;
+}
+
+@media (max-width: 700px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .technician-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

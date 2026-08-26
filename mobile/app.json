@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "HelpDesk Technician",
+    "slug": "helpdesk-technician",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "helpdesk",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.helpdesk.technician"
+    },
+    "android": {
+      "package": "com.helpdesk.technician",
+      "adaptiveIcon": {
+        "backgroundColor": "#ffffff"
+      }
+    },
+    "extra": {
+      "apiUrl": "http://192.168.18.10:3000"
+    },
+    "plugins": [
+      "expo-asset"
+    ]
+  }
+}

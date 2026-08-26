@@ -1,0 +1,165 @@
+<section class="technicians-page">
+  <div class="page-header">
+    <div>
+      <h1>Technicians</h1>
+      <p>
+        Manage the technicians who handle support tickets.
+      </p>
+    </div>
+  </div>
+
+  @if (successMessage(); as success) {
+    <div class="message message--success">
+      {{ success }}
+    </div>
+  }
+
+  @if (errorMessage(); as error) {
+    <div class="message message--error">
+      {{ error }}
+    </div>
+  }
+
+  <section class="card">
+    <h2>Add Technician</h2>
+
+    <form
+      (ngSubmit)="createTechnician()"
+      #technicianForm="ngForm"
+    >
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="firstName">
+            First name
+          </label>
+
+          <input
+            id="firstName"
+            name="firstName"
+            type="text"
+            [(ngModel)]="firstName"
+            required
+            maxlength="100"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="lastName">
+            Last name
+          </label>
+
+          <input
+            id="lastName"
+            name="lastName"
+            type="text"
+            [(ngModel)]="lastName"
+            required
+            maxlength="100"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="email">
+            Email
+          </label>
+
+          <input
+            id="email"
+            name="email"
+            type="email"
+            [(ngModel)]="email"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="department">
+            Department
+          </label>
+
+          <input
+            id="department"
+            name="department"
+            type="text"
+            [(ngModel)]="department"
+            maxlength="100"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">
+            Password
+          </label>
+
+          <input
+            id="password"
+            name="password"
+            type="password"
+            [(ngModel)]="password"
+            required
+            minlength="8"
+          />
+        </div>
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="
+          technicianForm.invalid || isCreating()
+        "
+      >
+        @if (isCreating()) {
+          Creating...
+        } @else {
+          Create Technician
+        }
+      </button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="section-header">
+      <h2>Active Technicians</h2>
+
+      <button
+        type="button"
+        class="secondary-button"
+        (click)="loadTechnicians()"
+      >
+        Refresh
+      </button>
+    </div>
+
+    @if (isLoading()) {
+      <p>Loading technicians...</p>
+    } @else if (technicians().length === 0) {
+      <p class="muted">
+        No active technicians found.
+      </p>
+    } @else {
+      <div class="technician-list">
+        @for (
+          technician of technicians();
+          track technician.id
+        ) {
+          <div class="technician-row">
+            <div>
+              <strong>
+                {{ technician.firstName }}
+                {{ technician.lastName }}
+              </strong>
+
+              <span>
+                {{ technician.email }}
+              </span>
+            </div>
+
+            <div class="technician-department">
+              {{ technician.department || 'No department' }}
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</section>

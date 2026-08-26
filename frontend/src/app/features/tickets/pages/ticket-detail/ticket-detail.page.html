@@ -1,0 +1,657 @@
+<section class="ticket-detail-page">
+  <a
+    routerLink="/tickets"
+    class="back-link"
+  >
+    ← Back to tickets
+  </a>
+
+  @if (isLoading()) {
+    <div class="state">
+      Loading ticket...
+    </div>
+  }
+
+  @if (errorMessage(); as error) {
+    <div class="state state--error">
+      {{ error }}
+    </div>
+  }
+
+  @if (ticket(); as ticket) {
+    <div class="ticket-header">
+      <div>
+        <span class="ticket-id">
+          #{{ ticket.id.substring(0, 8) }}
+        </span>
+
+        <h1>
+          {{ ticket.title }}
+        </h1>
+      </div>
+
+      <div class="ticket-status">
+        {{ ticket.status.replace('_', ' ') }}
+      </div>
+    </div>
+
+    <div class="ticket-actions">
+      @if (isAdmin() || isEmployee()) {
+        <button
+          type="button"
+          (click)="startEditing()"
+          [disabled]="isEditing()"
+        >
+          Edit Ticket
+        </button>
+      }
+
+      @if (isAdmin()) {
+        <div class="assignment-control">
+          <label for="technician">
+            Assign Technician
+          </label>
+
+          <select
+            id="technician"
+            [(ngModel)]="selectedTechnicianId"
+          >
+            <option value="">
+              Select technician
+            </option>
+
+            @for (
+              technician of technicians();
+              track technician.id
+            ) {
+              <option
+                [value]="technician.id"
+              >
+                {{ technician.firstName }}
+                {{ technician.lastName }}
+              </option>
+            }
+          </select>
+
+          <button
+            type="button"
+            [disabled]="
+              !selectedTechnicianId ||
+              isAssigning()
+            "
+            (click)="assignTechnician()"
+          >
+            @if (isAssigning()) {
+              Assigning...
+            } @else {
+              Assign Technician
+            }
+          </button>
+
+          @if (
+            assignmentError();
+            as error
+          ) {
+            <p class="assignment-error">
+              {{ error }}
+            </p>
+          }
+        </div>
+      }
+
+      @if (isTechnician()) {
+        <button
+          type="button"
+          (click)="startStatusUpdate()"
+        >
+          Update Status
+        </button>
+      }
+    </div>
+
+    @if (selectedStatus) {
+      <section class="card status-update-card">
+        <h2>
+          Update Status
+        </h2>
+
+        <select
+          [(ngModel)]="selectedStatus"
+        >
+          @for (
+            status of [
+              TicketStatus.OPEN,
+              TicketStatus.ASSIGNED,
+              TicketStatus.IN_PROGRESS,
+              TicketStatus.ON_HOLD,
+              TicketStatus.RESOLVED,
+              TicketStatus.CLOSED,
+              TicketStatus.REJECTED
+            ];
+            track status
+          ) {
+            <option
+              [ngValue]="status"
+            >
+              {{ status.replace('_', ' ') }}
+            </option>
+          }
+        </select>
+
+        <button
+          type="button"
+          [disabled]="isUpdatingStatus()"
+          (click)="updateTicketStatus()"
+        >
+          @if (isUpdatingStatus()) {
+            Updating...
+          } @else {
+            Update Status
+          }
+        </button>
+
+        <button
+          type="button"
+          [disabled]="isUpdatingStatus()"
+          (click)="selectedStatus = null"
+        >
+          Cancel
+        </button>
+
+        @if (
+          statusUpdateError();
+          as error
+        ) {
+          <p class="status-error">
+            {{ error }}
+          </p>
+        }
+      </section>
+    }
+
+    @if (isEditing()) {
+      <section class="card edit-ticket-card">
+        <h2>
+          Edit Ticket
+        </h2>
+
+        @if (
+          editError();
+          as error
+        ) {
+          <p class="edit-error">
+            {{ error }}
+          </p>
+        }
+
+        <form
+          #editForm="ngForm"
+          (ngSubmit)="saveTicket()"
+        >
+          <div class="edit-form-group">
+            <label for="edit-title">
+              Title
+            </label>
+
+            <input
+              id="edit-title"
+              name="editTitle"
+              type="text"
+              [(ngModel)]="editTitle"
+              required
+              minlength="5"
+              maxlength="200"
+            />
+          </div>
+
+          <div class="edit-form-group">
+            <label for="edit-description">
+              Description
+            </label>
+
+            <textarea
+              id="edit-description"
+              name="editDescription"
+              rows="6"
+              [(ngModel)]="editDescription"
+              required
+              minlength="10"
+            ></textarea>
+          </div>
+
+          <div class="edit-form-group">
+            <label for="edit-priority">
+              Priority
+            </label>
+
+            <select
+              id="edit-priority"
+              name="editPriority"
+              [(ngModel)]="editPriority"
+              required
+            >
+              @for (
+                priority of [
+                  TicketPriority.LOW,
+                  TicketPriority.MEDIUM,
+                  TicketPriority.HIGH,
+                  TicketPriority.CRITICAL
+                ];
+                track priority
+              ) {
+                <option
+                  [ngValue]="priority"
+                >
+                  {{ priority }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="edit-form-group">
+            <label for="edit-category">
+              Category
+            </label>
+
+            <select
+              id="edit-category"
+              name="editCategory"
+              [(ngModel)]="editCategoryId"
+              required
+            >
+              @for (
+                category of categories();
+                track category.id
+              ) {
+                <option
+                  [value]="category.id"
+                >
+                  {{ category.name }}
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="edit-actions">
+            <button
+              type="submit"
+              [disabled]="
+                editForm.invalid ||
+                isSaving()
+              "
+            >
+              @if (isSaving()) {
+                Saving...
+              } @else {
+                Save Changes
+              }
+            </button>
+
+            <button
+              type="button"
+              (click)="cancelEditing()"
+              [disabled]="isSaving()"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <div class="ticket-layout">
+      <main class="ticket-main">
+        <section class="card">
+          <h2>
+            Description
+          </h2>
+
+          <p>
+            {{ ticket.description }}
+          </p>
+        </section>
+
+        <section class="card attachments-card">
+          <div class="card-header">
+            <h2>
+              Attachments
+            </h2>
+          </div>
+
+          @if (
+            attachmentError();
+            as error
+          ) {
+            <p class="attachment-error">
+              {{ error }}
+            </p>
+          }
+
+          @if (
+            isLoadingAttachments()
+          ) {
+            <p class="muted">
+              Loading attachments...
+            </p>
+          }
+
+          @if (
+            !isLoadingAttachments() &&
+            attachments().length === 0 &&
+            !attachmentError()
+          ) {
+            <p class="muted">
+              No attachments have been uploaded.
+            </p>
+          }
+
+          @if (
+            !isLoadingAttachments() &&
+            attachments().length > 0
+          ) {
+            <div class="attachment-list">
+              @for (
+                attachment of attachments();
+                track attachment.id
+              ) {
+                <div class="attachment-item">
+                  <div class="attachment-info">
+                    <strong>
+                      {{ attachment.originalName }}
+                    </strong>
+
+                    <span>
+                      {{ formatFileSize(attachment.size) }}
+                    </span>
+
+                    @if (attachment.uploadedBy) {
+                      <span>
+                        Uploaded by
+                        {{ attachment.uploadedBy.firstName }}
+                        {{ attachment.uploadedBy.lastName }}
+                      </span>
+                    } @else {
+                      <span>
+                        Uploaded by Unknown User
+                      </span>
+                    }
+
+                    <span>
+                      {{ attachment.createdAt | date:'medium' }}
+                    </span>
+                  </div>
+
+                  @if (
+                    isAdmin() ||
+                    isEmployee() ||
+                    isTechnician()
+                  ) {
+                    <button
+                    type="button"
+                    (click)="downloadAttachment(attachment)"
+                    >
+                    Download
+                  </button>
+                  
+                  <button
+                  type="button"
+                  (click)="deleteAttachment(attachment)"
+                  >
+                  Delete
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+
+          <div class="attachment-upload">
+            <label
+              for="attachment-file"
+            >
+              Attach File
+            </label>
+
+            <input
+              id="attachment-file"
+              type="file"
+              accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.xls,.xlsx,.txt"
+              (change)="onFileSelected($event)"
+              [disabled]="isUploadingAttachment()"
+            />
+
+            @if (selectedFile(); as file) {
+              <p class="selected-file">
+                Selected:
+                <strong>
+                  {{ file.name }}
+                </strong>
+                ({{ formatFileSize(file.size) }})
+              </p>
+
+              <button
+                type="button"
+                (click)="uploadAttachment()"
+                [disabled]="isUploadingAttachment()"
+              >
+                @if (
+                  isUploadingAttachment()
+                ) {
+                  Uploading...
+                } @else {
+                  Upload Attachment
+                }
+              </button>
+            }
+
+            <p class="attachment-help">
+              Allowed: PDF, PNG, JPG, DOC, DOCX,
+              XLS, XLSX and TXT.
+              Maximum size: 10 MB.
+            </p>
+          </div>
+        </section>
+
+        <section class="card comments-card">
+  <div class="comments-header">
+    <h2>Comments</h2>
+
+    @if (comments().length > 0) {
+      <span class="comments-count">
+        {{ comments().length }}
+      </span>
+    }
+  </div>
+
+  @if (isLoadingComments()) {
+    <p class="muted">
+      Loading comments...
+    </p>
+  }
+
+  @if (commentError(); as error) {
+    <p class="comment-error">
+      {{ error }}
+    </p>
+  }
+
+  @if (
+    !isLoadingComments() &&
+    comments().length === 0
+  ) {
+    <p class="muted">
+      No comments yet.
+    </p>
+  }
+
+  @if (comments().length > 0) {
+    <div class="comments-list">
+      @for (
+        comment of comments();
+        track comment.id
+      ) {
+        <article class="comment">
+          <div class="comment-header">
+            <div>
+              @if (comment.user) {
+                <strong>
+                  {{ comment.user.firstName }}
+                  {{ comment.user.lastName }}
+                </strong>
+
+                <span class="comment-email">
+                  {{ comment.user.email }}
+                </span>
+              } @else {
+                <strong>
+                  Unknown User
+                </strong>
+              }
+            </div>
+
+            <time>
+              {{ comment.createdAt | date:'medium' }}
+            </time>
+          </div>
+
+          <p class="comment-body">
+            {{ comment.comment }}
+          </p>
+        </article>
+      }
+    </div>
+  }
+
+  <form
+    class="comment-form"
+    (ngSubmit)="addComment()"
+  >
+    <label for="comment">
+      Add a comment
+    </label>
+
+    <textarea
+      id="comment"
+      name="comment"
+      [(ngModel)]="commentText"
+      rows="4"
+      maxlength="5000"
+      placeholder="Write a comment..."
+      required
+    ></textarea>
+
+    <div class="comment-form-footer">
+      <span>
+        {{ commentText.length }}/5000
+      </span>
+
+      <button
+        type="submit"
+        [disabled]="
+          !commentText.trim() ||
+          isSubmittingComment()
+        "
+      >
+        @if (isSubmittingComment()) {
+          Adding...
+        } @else {
+          Add Comment
+        }
+      </button>
+    </div>
+  </form>
+</section>
+      </main>
+
+      <aside class="ticket-sidebar">
+        <section class="card">
+          <h2>
+            Ticket Information
+          </h2>
+
+          <dl>
+            <div>
+              <dt>
+                Priority
+              </dt>
+
+              <dd>
+                {{ ticket.priority }}
+              </dd>
+            </div>
+
+            <div>
+              <dt>
+                Category
+              </dt>
+
+              <dd>
+                {{ ticket.category.name }}
+              </dd>
+            </div>
+
+            <div>
+              <dt>
+                Created
+              </dt>
+
+              <dd>
+                {{ ticket.createdAt | date:'medium' }}
+              </dd>
+            </div>
+
+            <div>
+              <dt>
+                Updated
+              </dt>
+
+              <dd>
+                {{ ticket.updatedAt | date:'medium' }}
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card">
+          <h2>
+            Employee
+          </h2>
+
+          <p>
+            <strong>
+              {{ ticket.employee.firstName }}
+              {{ ticket.employee.lastName }}
+            </strong>
+          </p>
+
+          <p>
+            {{ ticket.employee.email }}
+          </p>
+        </section>
+
+        <section class="card">
+          <h2>
+            Technician
+          </h2>
+
+          @if (ticket.technician) {
+            <p>
+              <strong>
+                {{ ticket.technician.firstName }}
+                {{ ticket.technician.lastName }}
+              </strong>
+            </p>
+
+            <p>
+              {{ ticket.technician.email }}
+            </p>
+          } @else {
+            <p class="muted">
+              No technician assigned.
+            </p>
+          }
+        </section>
+      </aside>
+    </div>
+  }
+</section>

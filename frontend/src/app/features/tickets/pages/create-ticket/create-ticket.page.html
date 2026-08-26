@@ -1,0 +1,174 @@
+<section class="create-ticket-page">
+  <a
+    routerLink="/tickets"
+    class="back-link"
+  >
+    ← Back to tickets
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1>Create Ticket</h1>
+
+      <p>
+        Submit a support request to the HelpDesk.
+      </p>
+    </div>
+  </div>
+
+  @if (errorMessage(); as error) {
+    <div class="state state--error">
+      {{ error }}
+    </div>
+  }
+
+  <section class="card">
+    <form
+      #ticketForm="ngForm"
+      (ngSubmit)="createTicket()"
+    >
+      <div class="form-group">
+        <label for="title">
+          Title
+        </label>
+
+        <input
+          id="title"
+          name="title"
+          type="text"
+          [(ngModel)]="title"
+          required
+          minlength="5"
+          maxlength="200"
+          placeholder="Enter a short description of the issue"
+        />
+
+        @if (
+          ticketForm.submitted &&
+          ticketForm.controls['title']?.invalid
+        ) {
+          <p class="field-error">
+            Title must be between 5 and 200
+            characters.
+          </p>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="description">
+          Description
+        </label>
+
+        <textarea
+          id="description"
+          name="description"
+          rows="7"
+          [(ngModel)]="description"
+          required
+          minlength="10"
+          placeholder="Describe the issue in detail"
+        ></textarea>
+
+        @if (
+          ticketForm.submitted &&
+          ticketForm.controls['description']?.invalid
+        ) {
+          <p class="field-error">
+            Description must contain at least
+            10 characters.
+          </p>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="priority">
+          Priority
+        </label>
+
+        <select
+          id="priority"
+          name="priority"
+          [(ngModel)]="selectedPriority"
+          required
+        >
+          @for (
+            priority of priorities;
+            track priority
+          ) {
+            <option [ngValue]="priority">
+              {{ priority }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="category">
+          Category
+        </label>
+
+        @if (isLoadingCategories()) {
+          <p>
+            Loading categories...
+          </p>
+        } @else {
+          <select
+            id="category"
+            name="category"
+            [(ngModel)]="selectedCategoryId"
+            required
+          >
+            <option value="">
+              Select a category
+            </option>
+
+            @for (
+              category of categories();
+              track category.id
+            ) {
+              <option
+                [value]="category.id"
+              >
+                {{ category.name }}
+              </option>
+            }
+          </select>
+        }
+
+        @if (
+          !isLoadingCategories() &&
+          categories().length === 0
+        ) {
+          <p class="field-error">
+            No active categories are available.
+          </p>
+        }
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="submit"
+          [disabled]="
+            ticketForm.invalid ||
+            isCreating() ||
+            isLoadingCategories() ||
+            categories().length === 0
+          "
+        >
+          @if (isCreating()) {
+            Creating...
+          } @else {
+            Create Ticket
+          }
+        </button>
+
+        <a
+          routerLink="/tickets"
+          class="cancel-button"
+        >
+          Cancel
+        </a>
+      </div>
+    </form>
+  </section>
+</section>

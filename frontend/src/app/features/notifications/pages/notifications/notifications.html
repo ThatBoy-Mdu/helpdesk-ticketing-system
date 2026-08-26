@@ -1,0 +1,95 @@
+<section class="notifications-page">
+  <div class="page-header">
+    <div>
+      <h1>Notifications</h1>
+
+      <p>
+        Stay up to date with your ticket activity.
+      </p>
+    </div>
+
+    @if (notifications().length > 0) {
+      <button
+        type="button"
+        (click)="markAllAsRead()"
+        [disabled]="isMarkingAllAsRead()"
+      >
+        @if (isMarkingAllAsRead()) {
+          Marking as read...
+        } @else {
+          Mark all as read
+        }
+      </button>
+    }
+  </div>
+
+  @if (isLoading()) {
+    <div class="state">
+      Loading notifications...
+    </div>
+  }
+
+  @if (errorMessage(); as error) {
+    <div class="state state--error">
+      {{ error }}
+    </div>
+  }
+
+  @if (
+    !isLoading() &&
+    notifications().length === 0
+  ) {
+    <div class="state">
+      You have no notifications.
+    </div>
+  }
+
+  @if (
+    !isLoading() &&
+    notifications().length > 0
+  ) {
+    <div class="notification-list">
+      @for (
+        notification of notifications();
+        track notification.id
+      ) {
+        <article
+          class="notification"
+          [class.notification--unread]="
+            !notification.isRead
+          "
+          (click)="markAsRead(notification)"
+        >
+          <div class="notification-content">
+            <div class="notification-header">
+              <h2>
+                {{ notification.title }}
+              </h2>
+
+              <span class="notification-date">
+                {{
+                  notification.createdAt
+                    | date:'medium'
+                }}
+              </span>
+            </div>
+
+            <p>
+              {{ notification.message }}
+            </p>
+
+            <span class="notification-type">
+              {{ notification.type }}
+            </span>
+          </div>
+
+          @if (!notification.isRead) {
+            <span class="unread-indicator">
+              Unread
+            </span>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

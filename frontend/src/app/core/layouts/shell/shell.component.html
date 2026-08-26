@@ -1,0 +1,84 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sidebar__brand">
+      <h1>HelpDesk</h1>
+      <span>Ticketing System</span>
+    </div>
+
+    <nav class="sidebar__navigation">
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="sidebar__link--active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="sidebar__link"
+      >
+        Dashboard
+      </a>
+
+      <a
+        routerLink="/tickets"
+        routerLinkActive="sidebar__link--active"
+        class="sidebar__link"
+      >
+        Tickets
+      </a>
+
+      <a
+        routerLink="/notifications"
+        routerLinkActive="sidebar__link--active"
+        class="sidebar__link"
+      >
+        <span>Notifications</span>
+
+        @if (unreadNotificationCount() > 0) {
+          <span class="notification-badge">
+            {{ unreadNotificationCount() }}
+          </span>
+        }
+      </a>
+
+      <a
+        routerLink="/profile"
+        routerLinkActive="sidebar__link--active"
+        class="sidebar__link"
+      >
+        Profile
+      </a>
+    </nav>
+  </aside>
+
+  <div class="shell__main">
+    <header class="topbar">
+      <div>
+        <span class="topbar__title">
+          HelpDesk
+        </span>
+      </div>
+
+      <div class="topbar__user">
+        @if (currentUser(); as user) {
+          <div class="topbar__user-info">
+            <strong>
+              {{ user.firstName }}
+              {{ user.lastName }}
+            </strong>
+
+            <span>{{ user.role }}</span>
+          </div>
+        }
+
+        <button
+          type="button"
+          class="logout-button"
+          (click)="logout()"
+        >
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <main class="shell__content">
+      <router-outlet />
+    </main>
+  </div>
+</div>
